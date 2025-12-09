@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>📚 Quiz História 7º Ano</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+body {background:#f0f4f8;color:#1a202c;padding:20px;max-width:800px;margin:auto;line-height:1.5}
+h1 {color:#2d3748;text-align:center;margin:20px 0;font-size:1.8em}
+.chapter-btn {display:block;width:100%;margin:10px 0;padding:15px;background:#4299e1;color:white;border:none;border-radius:10px;font-size:1.1em;cursor:pointer;transition:background 0.3s}
+.chapter-btn:hover {background:#3182ce}
+.quiz-container {display:none;background:white;padding:25px;border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.1);margin:20px 0}
+.question {margin:25px 0}
+.question h3 {color:#2d3748;margin-bottom:15px;font-size:1.3em}
+.option {display:block;width:100%;margin:8px 0;padding:12px;border:2px solid #e2e8f0;border-radius:8px;background:#f7fafc;cursor:pointer;font-size:1em;transition:all 0.2s}
+.option:hover {background:#edf2f7;border-color:#4299e1}
+.option.correct {background:#48bb78;color:white;border-color:#38a169}
+.option.wrong {background:#f56565;color:white;border-color:#e53e3e}
+.feedback {margin-top:15px;padding:15px;border-radius:8px;font-weight:500}
+.feedback.correct {background:#c6f6d5;color:#22543d;border:1px solid #9ae6b4}
+.feedback.wrong {background:#fed7d7;color:#742a2a;border:1px solid:#fc8181}
+.progress {background:#e2e8f0;height:8px;border-radius:4px;margin:20px 0;overflow:hidden}
+.progress-bar {height:100%;background:#4299e1;width:0%;transition:width 0.3s;border-radius:4px}
+.nav-btns {display:flex;gap:10px;margin-top:20px}
+.btn {flex:1;padding:12px;border:none;border-radius:8px;font-size:1em;font-weight:600;cursor:pointer;transition:background 0.3s}
+.btn-primary {background:#4299e1;color:white}
+.btn-primary:hover {background:#3182ce}
+.btn-secondary {background:#a0aec0;color:white}
+.btn-secondary:hover {background:#718096}
+.result {text-align:center;padding:40px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border-radius:20px;margin:30px 0}
+.result h2 {font-size:2.5em;margin-bottom:10px}
+.result-score {font-size:4em;font-weight:800;margin:20px 0}
+.score-excellent {color:#48bb78}
+.score-good {color:#ed8936}
+.score-needs-work {color:#f6ad55}
+.hidden {display:none!important}
+@media (max-width:600px) {.nav-btns{flex-direction:column}}
+</style>
+</head>
+<body>
+<h1>📚 Quiz História 7º Ano<br><small>Capítulos 7, 9 e 10</small></h1>
+
+<button class="chapter-btn" onclick="startChapter(7)">📜 Capítulo 7<br>Povos Pré-Colombianos</button>
+<button class="chapter-btn" onclick="startChapter(9)">⚔️ Capítulo 9<br>Colonizações Espanhola e Inglesa</button>
+<button class="chapter-btn" onclick="startChapter(10)">🇧🇷 Capítulo 10<br>Colonização Portuguesa</button>
+
+<div id="quiz-container" class="quiz-container"></div>
+<div id="result-container" class="result hidden"></div>
+
+<script>
+const QUIZ_DATA = {
+  7: {
+    title: "Capítulo 7 – Povos Pré-Colombianos",
+    questions: [
+      {q:"O termo 'pré-colombianos' designa?",a:["Europeus com Colombo","Africanos escravizados","Povos americanos antes dos europeus","Só nômades do Norte"],c:2,e:"São os povos como maias, astecas e incas antes de Colombo"},
+      {q:"Característica dos maias?",a:["Império único","Cidades-estado com calendários","Sem escrita","Só caça"],c:1,e:"Cidades autônomas com astronomia avançada"},
+      {q:"Tlatoani asteca era?",a:["Chefe de ayllu","Líder religioso inca","Imperador asteca","Deus principal"],c:2,e:"Monarca político e militar de Tenochtitlán"},
+      {q:"'Mita' inca era?",a:["Imposto em ouro","Escrita","Trabalho obrigatório","Deus do Sol"],c:2,e:"Tributo em trabalho para o Estado"},
+      {q:"Semelhança maias/astecas/incas?",a:["Monoteístas","Calendários e rituais agrícolas","Sem cidades","Mesma língua"],c:1,e:"Religiões complexas ligadas à agricultura"},
+      {q:"Diferença maias x astecas?",a:["Maias sem cidades","Maias cidades-estado, astecas império","Maias só pecuária","Maias monoteístas"],c:1,e:"Maias autônomas, astecas centralizados"},
+      {q:"Chinampas astecas?",a:["Códices","Terraços","Ilhas artificiais","Templos"],c:2,e:"Ilhas em lagos para agricultura"},
+      {q:"Ayllus incas?",a:["Nômades","Guerreiros","Comunidades familiares","Templos"],c:2,e:"Unidades básicas por parentesco"}
+    ]
+  },
+  9: {
+    title: "Capítulo 9 – Colonizações Espanhola e Inglesa",
+    questions: [
+      {q:"Objetivo colonização espanhola?",a:["Refugiados","Metais preciosos","Comunidades autônomas","Sem exploração"],c:1,e:"Ouro e prata para a Coroa"},
+      {q:"Fatores conquista astecas?",a:["Superioridade numérica","Sem conflitos","Alianças+armas+doenças","Sem violência"],c:2,e:"Tecnologia+alianças+epidemias"},
+      {q:"Encomienda espanhola?",a:["Terras grátis","Trabalho por catequese","Imposto aos índios","Escravos africanos"],c:1,e:"Exploração disfarçada de proteção"},
+      {q:"Diferença Norte/Sul inglês?",a:["Norte latifúndios","Norte comércio, Sul plantations","Só subsistência","Sul sem escravos"],c:1,e:"Norte diversificado, Sul escravista"},
+      {q:"Administração espanhola?",a:["Autonomia total","Conselho+vice-reis+chapetões","Só criollos","Uma província"],c:1,e:"Centralizada e controlada"},
+      {q:"Consequência conquista espanhola?",a:["Aumento população","Autonomia mantida","Dizimação por guerras/doenças","Fim escravização"],c:2,e:"Guerras+doenças+exploração"},
+      {q:"Colônias Norte inglês?",a:["Latifúndios","Comércio+manufaturas","Sem cidades","Só mineração"],c:1,e:"Economia diversificada"},
+      {q:"Administração inglesa x espanhola?",a:["Inglesa autônoma, espanhola centralizada","Idênticas","Espanhola por assembleias","Inglaterra sem governo"],c:0,e:"Inglaterra mais descentralizada"}
+    ]
+  },
+  10: {
+    title: "Capítulo 10 – Colonização Portuguesa",
+    questions: [
+      {q:"Produto Pré-Colonial?",a:["Ouro","Pau-brasil","Café","Algodão"],c:1,e:"Pau-brasil por escambo"},
+      {q:"Capitanias Hereditárias?",a:["Vilas indígenas","Terras a donatários","Fazendas café","Empresas estrangeiras"],c:1,e:"Particulares colonizavam"},
+      {q:"Governo-Geral 1548?",a:["Capitanias ricas","Descentralizar","Centralizar após fracasso","Entregar espanhóis"],c:2,e:"Fracasso capitanias+defesa"},
+      {q:"Escambo?",a:["Trabalho compulsório","Troca sem moeda","Impostos","Venda escravos"],c:1,e:"Índios trocavam pau-brasil"},
+      {q:"Pré x Colonial?",a:["Pré tinha cidades","Pré litoral, Colonial povoamento","Mesma ocupação","Colonial antes Cabral"],c:1,e:"Pré esparso, Colonial efetivo"},
+      {q:"Por que pouco povoamento Pré?",a:["Tordesilhas","Prioridade Oriente+custo alto","Pau-brasil sem valor","Espanha controlava"],c:1,e:"Foco comércio especiarias"},
+      {q:"Capitanias sucesso?",a:["Todas ricas","Muitas fracassaram","Dividir BR/ES","Só Amazônia"],c:1,e:"Poucas prosperaram"},
+      {q:"Câmaras Municipais?",a:["Índios","Expedições Oriente","Assuntos locais homens-bons","Eleger rei"],c:2,e:"Administração local"}
+    ]
+  }
+};
+
+let currentChapter = null;
+let currentQuestion = 0;
+let score = 0;
+
+function startChapter(chap) {
+  currentChapter = chap;
+  currentQuestion = 0;
+  score = 0;
+  document.querySelectorAll('.chapter-btn').forEach(b=>b.style.display='none');
+  document.getElementById('quiz-container').style.display='block';
+  showQuestion();
+}
+
+function showQuestion() {
+  const data = QUIZ_DATA[currentChapter];
+  const q = data.questions[currentQuestion];
+  
+  let html = `
+    <div class="progress">
+      <div class="progress-bar" style="width:${(currentQuestion/data.questions.length)*100}%"></div>
+    </div>
+    <h2>${data.title}</h2>
+    <p><strong>Questão ${currentQuestion+1}/${data.questions.length}</strong></p>
+    <div class="question">
+      <h3>${q.q}</h3>
+  `;
+  
+  q.a.forEach((opt, i) => {
+    html += `<div class="option" onclick="selectAnswer(${i})">${String.fromCharCode(65+i)}. ${opt}</div>`;
+  });
+  
+  html += `
+    </div>
+    <div class="nav-btns">
+      <button class="btn btn-secondary" onclick="prevQuestion()" ${currentQuestion===0?'disabled':''}>Anterior</button>
+      <button class="btn btn-primary" onclick="nextQuestion()">${currentQuestion===data.questions.length-1?'Finalizar':'Próxima'}</button>
+    </div>
+  `;
+  
+  document.getElementById('quiz-container').innerHTML = html;
+}
+
+function selectAnswer(index) {
+  const data = QUIZ_DATA[currentChapter].questions[currentQuestion];
+  const options = document.querySelectorAll('.option');
+  
+  options.forEach((opt, i) => {
+    opt.style.pointerEvents = 'none';
+    if(i === data.c) opt.classList.add('correct');
+    else if(i === index && index !== data.c) opt.classList.add('wrong');
+  });
+  
+  if(index === data.c) {
+    score++;
+    document.getElementById('quiz-container').innerHTML += 
+      `<div class="feedback correct">✅ <strong>Correto!</strong> ${data.e}</div>`;
+  } else {
+    document.getElementById('quiz-container').innerHTML += 
+      `<div class="feedback wrong">❌ <strong>Incorreto.</strong> Resposta: ${String.fromCharCode(65+data.c)} ${data.a[data.c]}<br>${data.e}</div>`;
+  }
+}
+
+function nextQuestion() {
+  const data = QUIZ_DATA[currentChapter];
+  if(currentQuestion < data.questions.length-1) {
+    currentQuestion++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function prevQuestion() {
+  if(currentQuestion > 0) {
+    currentQuestion--;
+    showQuestion();
+  }
+}
+
+function showResult() {
+  const data = QUIZ_DATA[currentChapter];
+  const percent = Math.round((score/data.questions.length)*100);
+  let status = percent>=80?'Excelente':percent>=60?'Bom':'Melhore';
+  let statusClass = percent>=80?'score-excellent':percent>=60?'score-good':'score-needs-work';
+  
+  document.getElementById('quiz-container').style.display='none';
+  document.getElementById('result-container').innerHTML = `
+    <div class="result">
+      <h2>${data.title}</h2>
+      <div class="result-score ${statusClass}">${score}/${data.questions.length} (${percent}%)</div>
+      <p><strong>${status}</strong></p>
+      <p>Você acertou ${score} de ${data.questions.length} questões!</p>
+      <div class="nav-btns">
+        <button class="btn btn-primary" onclick="startChapter(${currentChapter})">🔄 Refazer</button>
+        <button class="btn btn-secondary" onclick="location.reload()">🏠 Menu Inicial</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('result-container').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
